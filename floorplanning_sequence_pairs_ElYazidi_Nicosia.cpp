@@ -138,18 +138,15 @@ void resize_block(Block &b) {
     // Clamp the new width within [min_w, max_w]
     new_w = max(b.min_w, min(b.max_w, new_w));
     
-    // Check if the resulting height is also valid
     double new_h = b.area / new_w;
-    if (new_h < b.min_h) {
-        new_h = b.min_h;
-        new_w = b.area / new_h;
-    } else if (new_h > b.max_h) {
-        new_h = b.max_h;
-        new_w = b.area / new_h;
-    }
 
     b.w = new_w;
     b.h = new_h;
+
+    if (fabs(b.w * b.h - b.area) > 1e-6) {
+        cout << "AREA VIOLATION on block " << b.id << endl;
+    }
+
 }
 
 void random_move(SequencePair &sp, vector<Block> &blocks) {
@@ -182,10 +179,11 @@ vector<Block> read_blocks(const fs::path &p) {
         if (line.empty() || line[0]=='#') continue;
         stringstream ss(line);
         Block x;
-        ss >> x.id >> x.area >> x.min_w >> x.max_w;
-        x.w = sqrt(x.area);
-        x.h = x.area/x.w;
-        x.min_h = x.area/x.max_w;
+        ss >> x.id >> x.w >> x.h;
+        x.area = x.w*x.h;
+        x.min_w = 1;
+        x.min_h = 1;
+        x.max_w = x.area/x.min_h;
         x.max_h = x.area/x.min_w;
         b.push_back(x);
     }
