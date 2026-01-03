@@ -3,20 +3,20 @@
 using namespace std;
 namespace fs = std::filesystem;
 
-/* ================= PARAMETERS ================= */
+// PARAMETERS  
 
 double T_INIT = 1000.0;
 double T_MIN  = 1e-3;
-double COOLING = 0.98;
-int ITER_PER_T = 2000;
+double COOLING = 0.99;
+int ITER_PER_T = 5000;
 bool ENABLE_ROTATION = true;
 bool ENABLE_SOFT = true;
 
-/* ================= RNG ================= */
+// RNG  
 
 mt19937 rng;
 
-/* ================= DATA STRUCTURES ================= */
+// DATA STRUCTURES  
 
 struct Block {
     int id;
@@ -35,13 +35,13 @@ struct Placement {
     double width, height;
 };
 
-/* ================= UTILS ================= */
+// UTILS  
 
 double rand01() {
     return uniform_real_distribution<double>(0.0,1.0)(rng);
 }
 
-/* ================= SEQUENCE PAIR ================= */
+// SEQUENCE PAIR  
 
 void update_inverse(SequencePair &sp) {
     int n = sp.seq1.size();
@@ -66,31 +66,24 @@ void random_sp(SequencePair &sp, int n) {
     update_inverse(sp);
 }
 
-/* ================= LONGEST PATH ================= */
+// LONGEST PATH  
 
-void longest_path(const vector<vector<int>> &adj,
-                  const vector<double> &weight,
-                  vector<double> &dist) {
+void longest_path(const vector<vector<int>> &adj, const vector<double> &weight, vector<double> &dist) {
     int n = adj.size();
     fill(dist.begin(), dist.end(), 0.0);
     // Relax edges N times to ensure the longest path is found in the DAG
     for (int k = 0; k < n; k++) {
         for (int i = 0; i < n; i++) {
             for (int j = 0; j < n; j++) {
-                if (adj[i][j]) {
-                    dist[j] = max(dist[j], dist[i] + weight[i]);
-                }
+                if (adj[i][j])  dist[j] = max(dist[j], dist[i] + weight[i]);
             }
         }
     }
 }
 
-/* ================= EVALUATION ================= */
+// EVALUATION  
 
-double evaluate(const SequencePair &sp,
-                const vector<Block> &blocks,
-                vector<double> *X,
-                vector<double> *Y) {
+double evaluate(const SequencePair &sp, const vector<Block> &blocks, vector<double> *X, vector<double> *Y) {
     int n = blocks.size();
     vector<vector<int>> H(n, vector<int>(n,0));
     vector<vector<int>> V(n, vector<int>(n,0));
@@ -126,7 +119,7 @@ double evaluate(const SequencePair &sp,
     return W * Ht;
 }
 
-/* ================= MOVES ================= */
+// MOVES  
 
 void rotate_block(Block &b) { swap(b.w, b.h); }
 
@@ -143,9 +136,7 @@ void resize_block(Block &b) {
     b.w = new_w;
     b.h = new_h;
 
-    if (fabs(b.w * b.h - b.area) > 1e-6) {
-        cout << "AREA VIOLATION on block " << b.id << endl;
-    }
+    if (fabs(b.w * b.h - b.area) > 1e-6)    cout << "AREA VIOLATION on block " << b.id << endl;
 
 }
 
@@ -169,7 +160,7 @@ void random_move(SequencePair &sp, vector<Block> &blocks) {
     update_inverse(sp);
 }
 
-/* ================= INPUT ================= */
+// INPUT  
 
 vector<Block> read_blocks(const fs::path &p) {
     ifstream in(p);
@@ -190,7 +181,7 @@ vector<Block> read_blocks(const fs::path &p) {
     return b;
 }
 
-/* ================= MAIN ================= */
+// MAIN  
 
 int main(int argc, char **argv) {
     for (int i=1;i<argc;i++) {
@@ -251,8 +242,7 @@ int main(int argc, char **argv) {
         evaluate(best_sp,best_blocks,&x,&y);
         ofstream fp("output/"+tag+"_floorplan.csv");
         fp<<"id,x,y,w,h\n";
-        for (int i=0;i<n;i++)
-            fp<<i<<","<<x[i]<<","<<y[i]<<","<<best_blocks[i].w<<","<<best_blocks[i].h<<"\n";
+        for (int i=0;i<n;i++)   fp<<i<<","<<x[i]<<","<<y[i]<<","<<best_blocks[i].w<<","<<best_blocks[i].h<<"\n";
         fp.close();
 
         cout<<"Finished "<<e.path().filename()<<" best area="<<best<<"\n";
