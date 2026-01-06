@@ -41,7 +41,28 @@ double rand01() {
     return uniform_real_distribution<double>(0.0,1.0)(rng);
 }
 
-// SEQUENCE PAIR  
+// INPUT Jairo
+
+vector<Block> read_blocks(const fs::path &p) {
+    ifstream in(p);
+    vector<Block> b;
+    string line;
+    while (getline(in,line)) {
+        if (line.empty() || line[0]=='#') continue;
+        stringstream ss(line);
+        Block x;
+        ss >> x.id >> x.w >> x.h;
+        x.area = x.w*x.h;
+        x.min_w = 1;
+        x.min_h = 1;
+        x.max_w = x.area/x.min_h;
+        x.max_h = x.area/x.min_w;
+        b.push_back(x);
+    }
+    return b;
+}
+
+// SEQUENCE PAIR Jairo
 
 void update_inverse(SequencePair &sp) {
     int n = sp.seq1.size();
@@ -66,7 +87,7 @@ void random_sp(SequencePair &sp, int n) {
     update_inverse(sp);
 }
 
-// LONGEST PATH  
+// LONGEST PATH  Jairo
 
 void longest_path(const vector<vector<int>> &adj, const vector<double> &weight, vector<double> &dist) {
     int n = adj.size();
@@ -81,7 +102,7 @@ void longest_path(const vector<vector<int>> &adj, const vector<double> &weight, 
     }
 }
 
-// EVALUATION  
+// EVALUATION Virginia
 
 double evaluate(const SequencePair &sp, const vector<Block> &blocks, vector<double> *X, vector<double> *Y) {
     int n = blocks.size();
@@ -119,7 +140,7 @@ double evaluate(const SequencePair &sp, const vector<Block> &blocks, vector<doub
     return W * Ht;
 }
 
-// MOVES  
+// MOVES Virginia
 
 void rotate_block(Block &b) { swap(b.w, b.h); }
 
@@ -160,30 +181,11 @@ void random_move(SequencePair &sp, vector<Block> &blocks) {
     update_inverse(sp);
 }
 
-// INPUT  
-
-vector<Block> read_blocks(const fs::path &p) {
-    ifstream in(p);
-    vector<Block> b;
-    string line;
-    while (getline(in,line)) {
-        if (line.empty() || line[0]=='#') continue;
-        stringstream ss(line);
-        Block x;
-        ss >> x.id >> x.w >> x.h;
-        x.area = x.w*x.h;
-        x.min_w = 1;
-        x.min_h = 1;
-        x.max_w = x.area/x.min_h;
-        x.max_h = x.area/x.min_w;
-        b.push_back(x);
-    }
-    return b;
-}
-
 // MAIN  
 
 int main(int argc, char **argv) {
+
+    // Jairo
     for (int i=1;i<argc;i++) {
         string a=argv[i];
         if (a=="--rotate") ENABLE_ROTATION=atoi(argv[++i]);
@@ -200,7 +202,35 @@ int main(int argc, char **argv) {
         int n = blocks.size();
 
         SequencePair sp;
-        random_sp(sp,n);
+
+        fs::path sp_file = fs::path("input/seq_pairs") / e.path().filename();
+
+        if (fs::exists(sp_file)) {
+            sp.seq1.resize(n);
+            sp.seq2.resize(n);
+            sp.inv1.resize(n);
+            sp.inv2.resize(n);
+
+            // load sequence pair
+            ifstream in(sp_file);
+            for (int i = 0; i < n; i++) in >> sp.seq1[i];
+            for (int i = 0; i < n; i++) in >> sp.seq2[i];
+            in.close();
+
+            update_inverse(sp);
+
+        } else {
+            // generate and save sequence pair
+            random_sp(sp, n);
+
+            ofstream out(sp_file);
+            for (int i = 0; i < n; i++)
+                out << sp.seq1[i] << (i + 1 < n ? ' ' : '\n');
+            for (int i = 0; i < n; i++)
+                out << sp.seq2[i] << (i + 1 < n ? ' ' : '\n');
+            out.close();
+
+        }
 
         vector<double> x,y;
         double curr = evaluate(sp,blocks,nullptr,nullptr);
@@ -215,6 +245,7 @@ int main(int argc, char **argv) {
         ofstream csv("output/"+tag+".csv");
         csv<<"iteration,best_area\n";
 
+        // Virginia
         int iter=0;
         double T=T_INIT;
         while (T>T_MIN) {

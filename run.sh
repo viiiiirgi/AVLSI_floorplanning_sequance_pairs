@@ -3,8 +3,8 @@ set -e
 
 g++ -std=c++17 -O2 floorplanning_sequence_pairs_ElYazidi_Nicosia.cpp -o floorplan
 
-rm -rf output plots
-mkdir -p output plots
+rm -rf output plots /input/seq_pairs
+mkdir -p output plots /input/seq_pairs
 
 echo "No rotation, no soft"
 ./floorplan --rotate 0 --soft 0
