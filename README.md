@@ -54,6 +54,11 @@ This guarantees that:
    - Differences in results are due to enabled moves, not different starting points
    - Experiments are reproducible
 
+## Requirements
+- C++17 compatible compiler
+- Python 3
+- Python libreries: matplotlib and pandas
+
 ## Input format
 
 Input files must be placed in the `input/` directory.

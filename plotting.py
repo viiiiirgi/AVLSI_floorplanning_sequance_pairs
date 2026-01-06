@@ -4,7 +4,7 @@ import matplotlib.pyplot as plt
 
 os.makedirs("plots", exist_ok=True)
 
-# --- convergence plots ---
+# convergence plots
 for f in os.listdir("output"):
     if f.endswith(".csv") and not f.endswith("_floorplan.csv"):
         df = pd.read_csv("output/"+f)
@@ -17,7 +17,7 @@ for f in os.listdir("output"):
         plt.savefig("plots/"+f.replace(".csv",".png"))
         plt.close()
 
-# --- floorplan plots ---
+# floorplan plots
 for f in os.listdir("output"):
     if f.endswith("_floorplan.csv"):
         df = pd.read_csv("output/"+f)
