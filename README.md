@@ -73,8 +73,11 @@ Each line of a file represents a block: id  width  height
 
 Example:
 id width height
+
 0  5     5
+
 1  4     4
+
 2  6     3
 
 ## Output
