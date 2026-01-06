@@ -18,11 +18,12 @@ The objective is to place rectangular blocks on a plane such that:
 
 A sequence pair consists of two permutations of block indices: sequence 1 and sequence 2.
 For any two blocks i and j:
-Order in seq1	Order in seq2	Relationship
-i before j	   i before j	   i is left of j
-i after j	   i after j	   i is right of j
-i before j	   i after j	   i is above j
-i after j	   i before j	   i is below j
+| Order in seq1 | Order in seq2 | Relationship    |
+| i before j    | i before j    | i is left of j  |
+| i after j     | i after j     | i is right of j |
+| i before j    | i after j     | i is above j    |
+| i after j     | i before j    | i is below j    |
+
 
 From the sequence pair, two constraint graphs are built:
 - Horizontal constraint graph
@@ -117,6 +118,8 @@ Jairo
 - Sequence pair generation and reuse
 - Constraint graph construction
 - Longest-path computation
+
+
 Virginia
 - Cost evaluation
 - Simulated annealing loop
